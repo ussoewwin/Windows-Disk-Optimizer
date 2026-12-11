@@ -6,6 +6,8 @@
 // 5. Orphaned Windows Installer MSI/MSP files (0.1s direct Registry LocalPackage cross-check)
 // 6. Windows WinSxS component store cleanup via DISM
 
+// 7. User Temp files (%LOCALAPPDATA%\Temp, scoped_dir*, etc.)
+
 use std::collections::HashSet;
 use std::ffi::OsString;
 use std::io::Read;
@@ -27,7 +29,7 @@ use windows_sys::Win32::System::Registry::{
     KEY_READ, KEY_WOW64_64KEY, REG_EXPAND_SZ, REG_SZ,
 };
 
-pub const CLEANUP_COUNT: usize = 6;
+pub const CLEANUP_COUNT: usize = 7;
 
 #[derive(Clone, Debug, Default)]
 pub struct CleanupItemStats {
@@ -311,6 +313,7 @@ fn dir_targets_for(idx: usize) -> Vec<PathBuf> {
             appdata_local().join("uv"),
         ],
         3 => vec![home.join(".cache")],
+        6 => vec![appdata_local().join("Temp")],
         _ => Vec::new(),
     }
 }
@@ -392,7 +395,7 @@ pub fn scan_async() -> Receiver<Vec<CleanupItemStats>> {
     let (tx, rx) = channel();
     std::thread::spawn(move || {
         let mut out = vec![CleanupItemStats::default(); CLEANUP_COUNT];
-        for idx in 0..4 {
+        for idx in [0usize, 1, 2, 3, 6] {
             let mut f_sum = 0usize;
             let mut b_sum = 0u64;
             for p in dir_targets_for(idx) {
@@ -539,9 +542,10 @@ pub fn run_cleanup_async(
             "General / AI Cache (~/.cache)",
             "Orphaned Windows Installers (MSI/MSP)",
             "Windows WinSxS Component Store (DISM)",
+            "User Temp Files (Temp / scoped_dir*)",
         ];
 
-        for idx in 0..4 {
+        for idx in [0usize, 1, 2, 3, 6] {
             if !enabled[idx] || cancel.load(Ordering::Relaxed) {
                 continue;
             }

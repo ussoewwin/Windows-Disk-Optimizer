@@ -1,5 +1,12 @@
 # Changelog
 
+## Version 1.0.7
+
+- **User Temp Cleanup Target (`%LOCALAPPDATA%\Temp`)**: Added a seventh target to the **System Cleanup** tab covering `%LOCALAPPDATA%\Temp` (including sandboxed browser `scoped_dir*` profile folders and leftover temporary directories/files). Running with administrator elevation allows direct removal of protected `scoped_dir*` directories while safely skipping NTFS reparse points and files locked by active processes.
+- **UI & Settings Persistence**: Expanded the System Cleanup card to 7 rows, included `User Temp` in the reclaimable space summary, and persisted `Cleanup_Temp` in `settings.txt`.
+- **Six-Language Localization**: Added `CleanItemTemp` translations across English, Japanese, Simplified Chinese, Traditional Chinese, French, and Spanish.
+- See [Release Notes v1.0.7](https://github.com/ussoewwin/Windows-Disk-Optimizer/releases/tag/v1.0.7) for details.
+
 ## Version 1.0.6
 
 - **Native Disk Health (S.M.A.R.T.) Tab**: Added a fifth navigation tab (`Disk Health (S.M.A.R.T.)`) powered by a pure Rust Win32 storage health engine (`src/smart.rs`) with zero external binaries. Supports physical drive enumeration with drive-letter mapping, health status & remaining life percentage, temperature, firmware, serial number, power-on hours/cycles, host read/write totals, localized S.M.A.R.T. attribute tables across all 6 languages (`DEC / HEX` toggle), and one-click clipboard report export.

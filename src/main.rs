@@ -274,6 +274,7 @@ impl App {
             "Cleanup_Cache",
             "Cleanup_Installer",
             "Cleanup_WinSxS",
+            "Cleanup_Temp",
         ];
         for (i, k) in cleanup_keys.iter().enumerate() {
             if let Some(v) = cfg.get(*k) {
@@ -478,6 +479,7 @@ impl App {
             "Cleanup_Cache",
             "Cleanup_Installer",
             "Cleanup_WinSxS",
+            "Cleanup_Temp",
         ];
         for (i, k) in cleanup_keys.iter().enumerate() {
             lines.push(format!("{}={}", k, if self.cleanup_chk[i] { "True" } else { "False" }));
@@ -2492,7 +2494,7 @@ impl App {
 
             let mut sel_bytes = 0u64;
             let mut sel_files = 0usize;
-            for i in 0..5 {
+            for i in [0usize, 1, 2, 3, 4, 6] {
                 if self.cleanup_chk[i] && i < self.cleanup_stats.len() {
                     sel_bytes = sel_bytes.saturating_add(self.cleanup_stats[i].bytes);
                     sel_files += self.cleanup_stats[i].files;
@@ -2556,23 +2558,24 @@ impl App {
             self.status_text = t(lang, "BtnCleaning").to_string();
         }
 
-        // Items card (6 rows)
+        // Items card (7 rows)
         let card_top = head.max.y + 12.0;
-        let card_h = 206.0;
+        let card_h = 237.0;
         let card = Rect::from_min_size(Pos2::new(rect.min.x, card_top), Vec2::new(rect.width(), card_h));
         ui.painter().rect_filled(card, CornerRadius::same(6), C_CARD_BG);
         ui.painter().rect_stroke(card, CornerRadius::same(6), Stroke::new(1.0, C_BORDER2), StrokeKind::Inside);
 
-        let keys = [
-            "CleanItemGlary",
-            "CleanItemCargo",
-            "CleanItemPython",
-            "CleanItemCache",
-            "CleanItemInstaller",
-            "CleanItemWinSxS",
+        let items: [(usize, &str); 7] = [
+            (0, "CleanItemGlary"),
+            (1, "CleanItemCargo"),
+            (2, "CleanItemPython"),
+            (3, "CleanItemCache"),
+            (6, "CleanItemTemp"),
+            (4, "CleanItemInstaller"),
+            (5, "CleanItemWinSxS"),
         ];
         let mut cy = card.min.y + 10.0;
-        for (i, key) in keys.iter().enumerate() {
+        for (i, key) in items {
             let row_r = Rect::from_min_size(Pos2::new(card.min.x + 12.0, cy), Vec2::new(card.width() - 24.0, 30.0));
             let checked = self.cleanup_chk[i];
             let box_r = Rect::from_center_size(Pos2::new(row_r.min.x + 10.0, row_r.center().y), Vec2::splat(16.0));
@@ -2591,7 +2594,7 @@ impl App {
             p.text(
                 Pos2::new(box_r.max.x + 10.0, row_r.center().y),
                 Align2::LEFT_CENTER,
-                t(lang, *key),
+                t(lang, key),
                 FontId::proportional(12.0),
                 C_TEXT,
             );
@@ -2615,7 +2618,7 @@ impl App {
                     format!("{:.1} MB  ({})", mb, stat.files)
                 }
             };
-            let right_col = if i < 5 && stat.bytes >= 500 * 1024 * 1024 { C_AMBER } else { C_TEXT2 };
+            let right_col = if i != 5 && stat.bytes >= 500 * 1024 * 1024 { C_AMBER } else { C_TEXT2 };
             p.text(
                 Pos2::new(row_r.max.x - 8.0, row_r.center().y),
                 Align2::RIGHT_CENTER,
